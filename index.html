@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Teach Milo a Word — teach a curious robot one word from your dialect</title>
+        <meta
+            name="description"
+            content="Teach Milo, a curious robot visitor, one word or phrase from your dialect. Answer Milo's questions, stamp its tries in three everyday moments, and read its diary."
+        />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body data-view="teach" data-mood="curious">
+        <header class="top">
+            <div class="top-inner">
+                <a class="brand" href="./">
+                    <span class="brand-dot" aria-hidden="true"></span>
+                    Teach Milo a Word
+                </a>
+                <polli-connect budget="5" expiry="7" models="text"></polli-connect>
+            </div>
+        </header>
+
+        <main class="wrap">
+            <section class="hero">
+                <p class="eyebrow">A word workshop for a visiting robot</p>
+                <h1>Teach a robot one word.</h1>
+                <p class="lede">
+                    Milo is a curious visitor from a far planet. Teach Milo one word
+                    or phrase from your dialect. Answer Milo's questions, stamp its
+                    tries in three everyday moments, and read Milo's diary at the
+                    end. No names, no recordings, nothing saved.
+                </p>
+            </section>
+
+            <div class="layout">
+                <section class="board" aria-label="Lesson board">
+                    <ol class="stepper" aria-label="Lesson steps">
+                        <li data-step="teach">
+                            <span class="dot">1</span>
+                            <span>Teach</span>
+                        </li>
+                        <li data-step="questions">
+                            <span class="dot">2</span>
+                            <span>Questions</span>
+                        </li>
+                        <li data-step="attempts">
+                            <span class="dot">3</span>
+                            <span>Milo tries</span>
+                        </li>
+                        <li data-step="diary">
+                            <span class="dot">4</span>
+                            <span>Diary</span>
+                        </li>
+                    </ol>
+
+                    <!-- Step 1: teach the word -->
+                    <section class="panel" data-panel="teach">
+                        <h2>What will you teach Milo?</h2>
+                        <p class="sub">
+                            One word or short phrase is enough. Milo starts from zero,
+                            so explain it like you would to a curious friend.
+                        </p>
+                        <form id="teach-form" novalidate>
+                            <div class="field">
+                                <label for="word">Word or phrase <span class="req">required</span></label>
+                                <input
+                                    id="word"
+                                    name="word"
+                                    type="text"
+                                    maxlength="60"
+                                    placeholder="e.g. “mangan”, a word from your dialect"
+                                    autocomplete="off"
+                                    required
+                                />
+                            </div>
+                            <div class="field">
+                                <label for="meaning">What does it mean? <span class="req">required</span></label>
+                                <textarea
+                                    id="meaning"
+                                    name="meaning"
+                                    rows="2"
+                                    maxlength="300"
+                                    placeholder="In simple words, what does it mean in English?"
+                                    required
+                                ></textarea>
+                            </div>
+                            <div class="field">
+                                <label for="usage">When do people say it? <span class="req">required</span></label>
+                                <textarea
+                                    id="usage"
+                                    name="usage"
+                                    rows="2"
+                                    maxlength="300"
+                                    placeholder="Tell Milo the moment or feeling that goes with this word."
+                                    required
+                                ></textarea>
+                            </div>
+                            <div class="field">
+                                <label for="example">One example sentence <span class="opt">optional</span></label>
+                                <input
+                                    id="example"
+                                    name="example"
+                                    type="text"
+                                    maxlength="160"
+                                    placeholder="Say it in a sentence, with a translation if you like."
+                                    autocomplete="off"
+                                />
+                            </div>
+                            <p id="teach-status" class="status" aria-live="polite"></p>
+                            <div class="actions">
+                                <button id="start-btn" class="primary" type="submit">
+                                    Say hello to Milo
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <!-- Step 2: Milo's questions -->
+                    <section class="panel" data-panel="questions" hidden>
+                        <h2>Milo has questions</h2>
+                        <p class="sub">
+                            Milo wants to use your word correctly. Answer in your own
+                            words.
+                        </p>
+                        <div id="question-list" class="question-list"></div>
+                        <p id="questions-status" class="status" aria-live="polite"></p>
+                        <div class="actions">
+                            <button id="answers-btn" class="primary" type="button">
+                                Send answers to Milo
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Step 3: Milo tries -->
+                    <section class="panel" data-panel="attempts" hidden>
+                        <h2 id="attempts-title">Milo tries your word</h2>
+                        <p id="attempts-sub" class="sub">
+                            Read each moment. Stamp it <strong>Spot on</strong> if Milo
+                            used the word right, or <strong>Not quite</strong> and add a
+                            small note.
+                        </p>
+                        <div id="attempts-loading" class="thinking" hidden>
+                            <span class="spinner" aria-hidden="true"></span>
+                            <span>Milo is thinking about your word…</span>
+                        </div>
+                        <div id="attempts-error" class="error-box" hidden>
+                            <p>Milo got stuck for a moment.</p>
+                            <button id="attempts-retry" class="ghost" type="button">
+                                Ask Milo to try again
+                            </button>
+                        </div>
+                        <div id="attempt-list" class="attempt-list"></div>
+                        <p id="attempts-status" class="status" aria-live="polite"></p>
+                        <div class="actions">
+                            <button id="next-btn" class="primary" type="button" hidden>
+                                Milo tries again with your notes
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Step 4: Diary -->
+                    <section class="panel" data-panel="diary" hidden>
+                        <h2>Milo's diary</h2>
+                        <p class="sub">Milo wrote today's page with your word.</p>
+                        <div id="diary-loading" class="thinking" hidden>
+                            <span class="spinner" aria-hidden="true"></span>
+                            <span>Milo is writing its diary…</span>
+                        </div>
+                        <div id="diary-error" class="error-box" hidden>
+                            <p>Milo could not open the diary just now.</p>
+                            <button id="diary-retry" class="ghost" type="button">
+                                Try the diary again
+                            </button>
+                        </div>
+                        <div id="diary-card" class="diary-card" hidden>
+                            <p class="diary-date">Milo's diary · today</p>
+                            <div id="diary-lines" class="diary-lines"></div>
+                            <p class="diary-sign">— Milo, just back from Earth</p>
+                        </div>
+                        <div id="diary-stars" class="diary-stars" hidden></div>
+                        <p id="diary-status" class="status" aria-live="polite"></p>
+                        <div class="actions">
+                            <button id="again-btn" class="primary" type="button" hidden>
+                                Teach Milo another word
+                            </button>
+                        </div>
+                    </section>
+                </section>
+
+                <!-- Milo -->
+                <aside class="milo-card" aria-label="Milo the robot">
+                    <div class="milo-bubble">
+                        <p id="milo-line">Hi! I am Milo. I landed with an empty notebook. What word will you teach me?</p>
+                    </div>
+                    <svg
+                        id="milo"
+                        class="milo"
+                        viewBox="0 0 260 300"
+                        role="img"
+                        aria-label="Milo, a small friendly robot"
+                    >
+                        <g class="milo-antenna">
+                            <path d="M130 66 V34" stroke="#f4f0ff" stroke-width="6" stroke-linecap="round" />
+                            <circle cx="130" cy="24" r="12" fill="#ffd166" />
+                            <circle cx="130" cy="24" r="20" fill="rgba(255,209,102,0.25)" />
+                        </g>
+                        <g class="milo-ears">
+                            <rect x="38" y="108" width="16" height="34" rx="8" fill="#a78bfa" />
+                            <rect x="206" y="108" width="16" height="34" rx="8" fill="#a78bfa" />
+                        </g>
+                        <rect x="52" y="62" width="156" height="122" rx="46" fill="#f4f0ff" stroke="#141129" stroke-width="5" />
+                        <rect x="76" y="84" width="108" height="68" rx="30" fill="#141129" />
+                        <g class="eyes">
+                            <circle class="eye eye-left" cx="106" cy="114" r="11" fill="#5ee6c4" />
+                            <circle class="eye eye-right" cx="154" cy="114" r="11" fill="#5ee6c4" />
+                        </g>
+                        <path class="mouth mouth-curious" d="M118 134 Q130 140 142 134" fill="none" stroke="#5ee6c4" stroke-width="4" stroke-linecap="round" />
+                        <path class="mouth mouth-thinking" d="M124 134 Q130 142 136 134" fill="none" stroke="#5ee6c4" stroke-width="4" stroke-linecap="round" />
+                        <path class="mouth mouth-happy" d="M112 128 Q130 148 148 128" fill="none" stroke="#5ee6c4" stroke-width="5" stroke-linecap="round" />
+                        <rect x="78" y="190" width="104" height="86" rx="32" fill="#a78bfa" stroke="#141129" stroke-width="5" />
+                        <circle cx="130" cy="230" r="14" fill="#ffd166" stroke="#141129" stroke-width="4" />
+                        <path d="M104 256 H156" stroke="#141129" stroke-width="5" stroke-linecap="round" />
+                        <rect x="46" y="196" width="22" height="58" rx="11" fill="#f4f0ff" stroke="#141129" stroke-width="5" transform="rotate(14 57 225)" />
+                        <rect x="192" y="196" width="22" height="58" rx="11" fill="#f4f0ff" stroke="#141129" stroke-width="5" transform="rotate(-14 203 225)" />
+                    </svg>
+                    <div class="milo-stats">
+                        <p class="milo-label">Notebook</p>
+                        <p id="milo-lesson" class="milo-lesson">Empty for now.</p>
+                        <p class="stars">
+                            <span aria-hidden="true">★</span>
+                            <span id="star-count">0 stars earned</span>
+                        </p>
+                    </div>
+                    <p id="milo-auth" class="milo-auth">
+                        Connect with Pollinations above so Milo can think and talk.
+                    </p>
+                </aside>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <span>One word at a time, passed to a visitor.</span>
+            <a href="https://pollinations.ai/?ref=teach-milo-a-word">Built with Pollinations</a>
+            <a href="https://github.com/pollinations/pollinations/issues/24039">Quest #24039</a>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js" defer></script>
+        <script src="app.js" defer></script>
+    </body>
+</html>
